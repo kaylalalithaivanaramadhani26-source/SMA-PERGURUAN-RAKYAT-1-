@@ -1,0 +1,722 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html> 
+<html lang="id"> 
+<head> 
+<meta charset="UTF-8"> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<title>SMA PERGURUAN RAKYAT 1 - Sistem Manajemen Sekolah</title> 
+ 
+<style> 
+:root{ 
+ --main:#2563eb; 
+ --bg:#f1f5f9; 
+ --card:#ffffff; 
+ --dark:#020617; 
+} 
+body{ 
+ margin:0; 
+ font-family:'Segoe UI',sans-serif; 
+ background:var(--bg); 
+} 
+.dark{background:#020617;color:white} 
+ 
+/* Header */ 
+header{ 
+ display:flex; 
+ flex-direction:column; 
+ align-items:center; 
+ justify-content:center; 
+ background:linear-gradient(135deg,#2563eb,#1e40af); 
+ color:white; 
+ padding:12px 18px; 
+ border-radius:8px; 
+} 
+header .logo{ 
+ height:50px; 
+ margin-bottom:8px; 
+ border-radius:8px; 
+} 
+ 
+/* Card & styling */ 
+.card{ 
+ background:var(--card); 
+ margin:14px; 
+ padding:16px; 
+ border-radius:16px; 
+ box-shadow:0 10px 25px rgba(0,0,0,.12); 
+} 
+.dark .card{background:#0f172a} 
+input,select,button{ 
+ width:100%; 
+ padding:12px; 
+ margin-top:10px; 
+ border-radius:12px; 
+ border:1px solid #ccc; 
+} 
+button{ 
+ background:var(--main); 
+ color:white; 
+ border:none; 
+ font-weight:bold; 
+ cursor:pointer; 
+} 
+.back{ 
+ background:#64748b; 
+} 
+.hide{display:none} 
+.small{font-size:12px;color:gray} 
+.userbar{ 
+ background:#e5e7eb; 
+ padding:8px 12px; 
+ border-radius:10px; 
+ font-size:13px; 
+ margin-bottom:12px; 
+} 
+.dark .userbar{background:#020617} 
+.fade{animation:fade .4s ease} 
+@keyframes fade{ 
+ from{opacity:0;transform:translateY(15px)} 
+ to{opacity:1;transform:translateY(0)} 
+} 
+.toast{ 
+ position:fixed; 
+ bottom:20px; 
+ left:50%; 
+ transform:translateX(-50%); 
+ background:#0f172a; 
+ color:white; 
+ padding:10px 18px; 
+ border-radius:20px; 
+ display:none; 
+ z-index:99; 
+} 
+.loading{ 
+ display:none; 
+ text-align:center; 
+ margin-top:10px; 
+ color:#2563eb; 
+} 
+.alamat{ 
+ font-size:12px; 
+ text-align:center; 
+ color:rgba(255,255,255,0.9); 
+} 
+@media print{ 
+ header,button{display:none} 
+ body{background:white} 
+} 
+</style> 
+</head> 
+ 
+<body id="body"> 
+ 
+<header> 
+  <img src="https://i.postimg.cc/NLtVfhqz/IMG-20260108-WA0004.jpg" alt="Logo Sekolah" class="logo"> 
+  <span style="font-weight:bold;font-size:20px;">SMA PERGURUAN RAKYAT 1</span> 
+  <span class="alamat">Jl. Yon Zikon 14, RT.4/RW.6, Srengseng Sawah, Kec. Jagakarsa, Kota Jakarta Selatan, DKI Jakarta 12640</span> 
+  <span class="alamat">Telp: (021) 7270207</span> 
+</header> 
+ 
+<div class="toast" id="toast"></div> 
+ 
+<!-- LOGIN --> 
+<div class="card fade" id="loginBox"> 
+<h3 align="center">Login Sistem</h3> 
+<input id="user" placeholder="Username"> 
+<input id="pass" type="password" placeholder="Password"> 
+<button onclick="login()">Masuk</button> 
+<div class="loading" id="loading">⏳ Memproses...</div> 
+<p class="small" align="center">admin / wali_xa / wali_xif1 / siswa1 / siswa2<br>Password: 123</p> 
+</div> 
+ 
+<!-- ADMIN --> 
+<div id="admin" class="hide fade"> 
+ 
+<div class="card" id="menuAdmin"> 
+<div class="userbar">Login sebagai <b>Admin</b></div> 
+<button onclick="dark()">🌙 Dark Mode</button> 
+<button onclick="show('nilaiBox')">📊 Input Nilai</button> 
+<button onclick="show('rankingBox')">🏆 Ranking Siswa</button> 
+<button onclick="show('jadwalAdminBox')">📅 Kelola Jadwal (Admin)</button> 
+<button onclick="show('tambahAkunBox')">➕ Kelola Akun User</button> 
+<button onclick="logout()">🚪 Logout</button> 
+</div> 
+ 
+<!-- INPUT NILAI --> 
+<div id="nilaiBox" class="card hide fade"> 
+<h4>Input Nilai</h4> 
+<input id="nama" placeholder="Nama Siswa"> 
+<select id="kelas"> 
+  <option>X-A</option><option>X-B</option> 
+  <option>XI F1</option><option>XI F2</option><option>XI F3</option><option>XI F4</option> 
+</select> 
+<input id="kkm" type="number" placeholder="KKM (75)"> 
+<input id="tugas" type="number" placeholder="Nilai Tugas"> 
+<input id="uts" type="number" placeholder="Nilai UTS"> 
+<input id="uas" type="number" placeholder="Nilai UAS"> 
+<button onclick="simpan()">Simpan Nilai</button> 
+<button class="back" onclick="backMenu()">⬅ Kembali ke Menu</button> 
+</div> 
+ 
+<!-- RANKING ADMIN --> 
+<div id="rankingBox" class="card hide fade"> 
+<h4>Ranking Semua Siswa</h4> 
+<div id="ranking"></div> 
+<button class="back" onclick="backMenu()">⬅ Kembali ke Menu</button> 
+</div> 
+ 
+<!-- JADWAL ADMIN --> 
+<div id="jadwalAdminBox" class="card hide fade"> 
+<h4>Kelola Jadwal Pelajaran (Admin)</h4> 
+<p>Admin dapat melihat dan menghapus semua jadwal.</p> 
+<div id="listJadwalAdmin"></div> 
+<button class="back" onclick="backMenu()">⬅ Kembali ke Menu</button> 
+</div> 
+ 
+<!-- TAMBAH/HAPUS AKUN USER --> 
+<div id="tambahAkunBox" class="card hide fade"> 
+<h4>Tambah Akun Siswa/Wali Kelas Baru</h4> 
+<input id="newUser" placeholder="Username"> 
+<input id="newPass" type="password" placeholder="Password Default 123"> 
+<select id="newRole"> 
+  <option value="siswa">Siswa</option> 
+  <option value="wali_kelas">Wali Kelas</option> 
+</select> 
+<select id="newKelasAkun" class="hide"> 
+  <option value="">Pilih Kelas</option> 
+  <option>X-A</option><option>X-B</option> 
+  <option>XI F1</option><option>XI F2</option><option>XI F3</option><option>XI F4</option> 
+</select> 
+<button onclick="tambahAkun()">Simpan Akun</button> 
+ 
+<h4>Daftar Akun Pengguna</h4> 
+<div id="listAkunUser"></div> 
+ 
+<button class="back" onclick="backMenu()">⬅ Kembali ke Menu</button> 
+</div> 
+ 
+</div> 
+ 
+<!-- WALI KELAS --> 
+<div id="wali_kelas" class="hide fade"> 
+ 
+<div class="card" id="menuWaliKelas"> 
+<div class="userbar">Login sebagai <b>Wali Kelas <span id="waliKelasNama"></span></b></div> 
+<button onclick="dark()">🌙 Dark Mode</button> 
+<button onclick="showWaliMenu('waliInputNilaiBox')">📊 Input Nilai Siswa</button> 
+<button onclick="showWaliMenu('waliInputAbsenBox')">📝 Input Absensi Siswa</button> 
+<button onclick="showWaliMenu('waliRankingBox')">🏆 Ranking Siswa Kelas Saya</button> 
+<button onclick="showWaliMenu('waliJadwalBox')">📅 Kelola Jadwal Kelas Saya</button> 
+<button onclick="logout()">🚪 Logout</button> 
+</div> 
+ 
+<!-- INPUT NILAI SISWA (WALI KELAS) --> 
+<div id="waliInputNilaiBox" class="card hide fade"> 
+<h4>Input Nilai Siswa Kelas <span id="waliKelasInputNilai"></span></h4> 
+<select id="waliNamaSiswaNilai"></select> 
+<input id="waliInputTugas" type="number" placeholder="Nilai Tugas"> 
+<input id="waliInputUts" type="number" placeholder="Nilai UTS"> 
+<input id="waliInputUas" type="number" placeholder="Nilai UAS"> 
+<input id="waliInputKkm" type="number" placeholder="KKM (75)"> 
+<button onclick="simpanNilaiWali()">Simpan Nilai</button> 
+<button class="back" onclick="backWaliMenu()">⬅ Kembali ke Menu</button> 
+</div> 
+ 
+<!-- INPUT ABSENSI SISWA (WALI KELAS) --> 
+<div id="waliInputAbsenBox" class="card hide fade"> 
+<h4>Input Absensi Siswa Kelas <span id="waliKelasInputAbsen"></span></h4> 
+<select id="waliNamaSiswaAbsen"></select> 
+<input id="absenHadir" type="number" placeholder="Hadir" value="0"> 
+<input id="absenSakit" type="number" placeholder="Sakit" value="0"> 
+<input id="absenIzin" type="number" placeholder="Izin" value="0"> 
+<input id="absenAlpa" type="number" placeholder="Alpa" value="0"> 
+<button onclick="simpanAbsenWali()">Simpan Absensi</button> 
+<button class="back" onclick="backWaliMenu()">⬅ Kembali ke Menu</button> 
+</div> 
+ 
+<!-- RANKING SISWA (WALI KELAS) --> 
+<div id="waliRankingBox" class="card hide fade"> 
+<h4>Ranking Siswa Kelas <span id="waliKelasRanking"></span></h4> 
+<div id="rankingWaliKelas"></div> 
+<button class="back" onclick="backWaliMenu()">⬅ Kembali ke Menu</button> 
+</div> 
+ 
+<!-- KELOLA JADWAL (WALI KELAS) --> 
+<div id="waliJadwalBox" class="card hide fade"> 
+<h4>Kelola Jadwal Kelas <span id="waliKelasJadwal"></span></h4> 
+ 
+<div class="card" style="margin-top:10px;"> 
+  <h5 style="margin-top:0;">Tambah/Edit Jadwal</h5> 
+  <select id="inputJadwalHari"> 
+    <option value="">Pilih Hari</option> 
+    <option>Senin</option><option>Selasa</option><option>Rabu</option> 
+    <option>Kamis</option><option>Jumat</option><option>Sabtu</option> 
+  </select> 
+  <input id="inputJadwalMapel" placeholder="Nama Mata Pelajaran"> 
+  <button onclick="simpanJadwalWali()">Simpan Jadwal</button> 
+</div> 
+ 
+<div id="listJadwalWaliKelas"></div> 
+<button class="back" onclick="backWaliMenu()">⬅ Kembali ke Menu</button> 
+</div> 
+ 
+</div> 
+ 
+<!-- SISWA --> 
+<div id="siswa" class="hide fade"> 
+<div class="card"> 
+<div class="userbar">Login sebagai <b id="userNama"></b></div> 
+<button onclick="dark()">🌙 Dark Mode</button> 
+<button onclick="window.print()">🖨️ Cetak Raport</button> 
+<button onclick="showRankingSiswa()">🏆 Lihat Ranking</button> 
+<button onclick="logout()">🚪 Logout</button> 
+ 
+<div id="raport"></div> 
+<div id="rankingSiswa" class="hide fade"></div> 
+</div> 
+</div> 
+ 
+<script> 
+// ================= DATA ================= 
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "API_KEY",
+  authDomain: "PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "PROJECT_ID",
+  storageBucket: "PROJECT_ID.appspot.com",
+  messagingSenderId: "SENDER_ID",
+  appId: "APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app); 
+
+var jadwalPelajaran = [ 
+  { kelas: "X-A", hari: "Senin", mapel: "Matematika" }, 
+  { kelas: "X-A", hari: "Selasa", mapel: "Bahasa Indonesia" }, 
+  { kelas: "X-A", hari: "Rabu", mapel: "IPA" }, 
+  { kelas: "X-A", hari: "Kamis", mapel: "IPS" }, 
+  { kelas: "X-A", hari: "Jumat", mapel: "PJOK" }, 
+  { kelas: "XI F1", hari: "Senin", mapel: "Kimia" }, 
+  { kelas: "XI F1", hari: "Selasa", mapel: "Fisika" }, 
+  { kelas: "XI F1", hari: "Rabu", mapel: "Biologi" } 
+]; 
+ 
+var loginUser = ""; 
+var loggedInRole = ""; 
+var loggedInKelasWali = ""; 
+var jadwalEditIndex = -1; 
+ 
+// ================= UTIL ================= 
+function lulus(d){ 
+  return Number(d.nilai.rata) >= Number(d.kkm); 
+} 
+ 
+function toast(msg){ 
+ let t=document.getElementById("toast"); 
+ t.innerText=msg; 
+ t.style.display="block"; 
+ setTimeout(()=>t.style.display="none",2000); 
+} 
+ 
+// ================= LOGIN ================= 
+async function login(){
+  const u = document.getElementById("user").value.trim();
+  const p = document.getElementById("pass").value;
+  const snap = await get(ref(db,'users/'+u));
+  if(!snap.exists() || snap.val().password !== p){
+    toast("Username/Password salah");
+    return;
+  }
+  const role = snap.val().role;
+  loginUser = u;
+  loggedInRole = role;
+  loggedInKelasWali = snap.val().kelasWali || "";
+  // Tampilkan UI sesuai role seperti sebelumnya
+}
+ 
+function logout(){ 
+ admin.classList.add("hide"); 
+ siswa.classList.add("hide"); 
+ wali_kelas.classList.add("hide"); 
+ loginBox.style.display="block"; 
+ toast("Logout Berhasil"); 
+ loggedInRole = ""; 
+ loggedInKelasWali = ""; 
+ user.value = ""; 
+ pass.value = ""; 
+} 
+ 
+// ================= DARK MODE ================= 
+function dark(){ 
+ body.classList.toggle("dark"); 
+ document.querySelectorAll(".alamat").forEach(a=>{ 
+   a.style.color = body.classList.contains("dark") 
+   ? "rgba(255,255,255,0.7)" 
+   : "rgba(255,255,255,0.9)"; 
+ }); 
+} 
+ 
+// ================= NAV ADMIN ================= 
+function show(id){ 
+ menuAdmin.classList.add("hide"); 
+ document.getElementById(id).classList.remove("hide"); 
+ if(id==="tambahAkunBox") tampilAkunUser(); 
+ if(id==="jadwalAdminBox") tampilJadwalAdmin(); 
+} 
+ 
+function backMenu(){ 
+ ["nilaiBox","rankingBox","jadwalAdminBox","tambahAkunBox"].forEach(i=>{ 
+   let el = document.getElementById(i); 
+   if(el) el.classList.add("hide"); 
+ }); 
+ menuAdmin.classList.remove("hide"); 
+} 
+ 
+// ================= NAV WALI KELAS ================= 
+function showWaliMenu(id){ 
+ menuWaliKelas.classList.add("hide"); 
+ document.getElementById(id).classList.remove("hide"); 
+ 
+ if(id==="waliInputNilaiBox"){ 
+   waliKelasInputNilai.innerText = loggedInKelasWali; 
+   loadSiswaOptions("waliNamaSiswaNilai", loggedInKelasWali); 
+ } else if(id==="waliInputAbsenBox"){ 
+   waliKelasInputAbsen.innerText = loggedInKelasWali; 
+   loadSiswaOptions("waliNamaSiswaAbsen", loggedInKelasWali); 
+ } else if(id==="waliRankingBox"){ 
+   waliKelasRanking.innerText = loggedInKelasWali; 
+   tampilRankingWaliKelas(); 
+ } else if(id==="waliJadwalBox"){ 
+   waliKelasJadwal.innerText = loggedInKelasWali; 
+   tampilJadwalWaliKelas(); 
+ } 
+} 
+ 
+function backWaliMenu(){ 
+ ["waliInputNilaiBox","waliInputAbsenBox","waliRankingBox","waliJadwalBox"].forEach(i=>{ 
+   let el = document.getElementById(i); 
+   if(el) el.classList.add("hide"); 
+ }); 
+ menuWaliKelas.classList.remove("hide"); 
+} 
+ 
+// ================= SIMPAN NILAI (ADMIN) ================= 
+async function simpanNilaiSiswa(nama, kelas, tugas, uts, uas, kkm){
+  const rata = ((tugas+uts+uas)/3).toFixed(1);
+  await set(ref(db,'siswa/'+nama),{
+    nama,
+    kelas,
+    nilai:{tugas,uts,uas,rata},
+    kkm,
+    absen:{hadir:0,sakit:0,izin:0,alpa:0}
+  });
+  toast("Nilai tersimpan di Firebase!");
+}
+ 
+// ================= AKUN USER (ADMIN) ================= 
+newRole.onchange = function() { 
+  if (newRole.value === "wali_kelas" || newRole.value === "siswa") { 
+    newKelasAkun.classList.remove("hide"); 
+  } else { 
+    newKelasAkun.classList.add("hide"); 
+  } 
+}; 
+ 
+function tambahAkun(){ 
+ let username=newUser.value.trim().toLowerCase(); 
+ let role = newRole.value; 
+ let kelasWali = newKelasAkun.value; 
+ 
+ if(!username){ toast("Masukkan username"); return; } 
+ if(users.find(x=>x.username===username)){ toast("Username sudah ada"); return; } 
+ if((role === "wali_kelas" || role === "siswa") && !kelasWali){ toast("Pilih kelas untuk akun ini"); return; } 
+ 
+ let newUserObj = { username, password: newPass.value||"123", role }; 
+ if(role === "wali_kelas" || role === "siswa"){ 
+   newUserObj.kelasWali = kelasWali; 
+ } 
+ if(role === "siswa"){ 
+   data.push({ 
+     nama:username, 
+     kelas:kelasWali, 
+     nilai:{tugas:0,uts:0,uas:0,rata:0}, 
+     kkm:75, 
+     absen:{hadir:0,sakit:0,izin:0,alpa:0} 
+   }); 
+ } 
+ 
+ users.push(newUserObj); 
+ newUser.value=""; newPass.value=""; newRole.value="siswa"; newKelasAkun.value=""; newKelasAkun.classList.add("hide"); 
+ tampilAkunUser(); tampilRanking(); 
+ toast("Akun " + role + " ditambahkan"); 
+} 
+ 
+function tampilAkunUser(){ 
+ listAkunUser.innerHTML=""; 
+ users.forEach(s=>{ 
+  let kelasInfo = s.role === "wali_kelas" ? `(Kelas Wali: ${s.kelasWali})` : 
+                  s.role === "siswa" ? `(Kelas: ${s.kelasWali || "Belum ada"})` : ""; 
+  listAkunUser.innerHTML+=` 
+   <div class="card" style="display:flex;justify-content:space-between;align-items:center;"> 
+    <div><b>${s.username}</b> (${s.role.toUpperCase()}) ${kelasInfo}</div> 
+    <button style="background:red" onclick="hapusAkun('${s.username}', '${s.role}')">Hapus</button> 
+   </div>`; 
+ }); 
+} 
+ 
+function hapusAkun(u, role){ 
+ users=users.filter(x=>x.username!==u); 
+ if(role==="siswa"){ 
+   data=data.filter(x=>x.nama!==u); 
+ } 
+ tampilAkunUser(); tampilRanking(); 
+ toast("Akun dihapus"); 
+} 
+ 
+// ================= JADWAL ADMIN ================= 
+function tampilJadwalAdmin(){ 
+ listJadwalAdmin.innerHTML=""; 
+ if(jadwalPelajaran.length===0){ 
+   listJadwalAdmin.innerHTML="<p>Belum ada jadwal pelajaran.</p>"; 
+   return; 
+ } 
+ jadwalPelajaran.forEach((jadwal, index)=>{ 
+  listJadwalAdmin.innerHTML+=` 
+   <div class="card" style="display:flex;justify-content:space-between;align-items:center;"> 
+    <div><b>${jadwal.kelas}</b> - ${jadwal.hari}: ${jadwal.mapel}</div> 
+    <button style="background:red" onclick="hapusJadwalAdmin(${index})">Hapus</button> 
+   </div>`; 
+ }); 
+} 
+ 
+function hapusJadwalAdmin(index){ 
+ jadwalPelajaran.splice(index, 1); 
+ tampilJadwalAdmin(); 
+ toast("Jadwal dihapus"); 
+} 
+ 
+// ================= RANKING ADMIN ================= 
+function tampilRanking(){ 
+ ranking.innerHTML=""; 
+ [...data].sort((a,b)=>b.nilai.rata-a.nilai.rata).forEach((d,i)=>{ 
+  ranking.innerHTML+=` 
+   <div class="card"> 
+    <b>${i<3?["🥇","🥈","🥉"][i]:"#"+(i+1)} ${d.nama.toUpperCase()}</b><br> 
+    Kelas: ${d.kelas}<br> 
+    Nilai Rata-rata: ${d.nilai.rata}<br> 
+    KKM: ${d.kkm}<br> 
+    Status: ${ 
+      lulus(d) 
+      ? '<span style="color:green;font-weight:bold">LULUS</span>' 
+      : '<span style="color:red;font-weight:bold">BELUM LULUS</span>' 
+    }<br> 
+    Absensi: Hadir ${d.absen.hadir}, Sakit ${d.absen.sakit}, Izin ${d.absen.izin}, Alpa ${d.absen.alpa} 
+   </div>`; 
+ }); 
+} 
+ 
+// ================= WALI KELAS FUNCTIONS ================= 
+function loadSiswaOptions(selectId, kelas){ 
+ let selectEl = document.getElementById(selectId); 
+ selectEl.innerHTML='<option value="">Pilih Siswa</option>'; 
+ data.filter(s=>s.kelas===kelas).forEach(s=>{ 
+   selectEl.innerHTML+=`<option value="${s.nama}">${s.nama.toUpperCase()}</option>`; 
+ }); 
+} 
+ 
+function simpanNilaiWali(){ 
+ let selectedSiswaNama = waliNamaSiswaNilai.value; 
+ if(!selectedSiswaNama){ toast("Pilih siswa terlebih dahulu"); return; } 
+ 
+ let tugasVal = Number(waliInputTugas.value); 
+ let utsVal = Number(waliInputUts.value); 
+ let uasVal = Number(waliInputUas.value); 
+ let kkmVal = Number(waliInputKkm.value)||75; 
+ let rata = ((tugasVal + utsVal + uasVal)/3).toFixed(1); 
+ 
+ let idx = data.findIndex(x=>x.nama===selectedSiswaNama); 
+ if(idx!==-1){ 
+   data[idx].nilai = {tugas:tugasVal,uts:utsVal,uas:uasVal,rata:rata}; 
+   data[idx].kkm = kkmVal; 
+   toast(`Nilai ${selectedSiswaNama.toUpperCase()} disimpan`); 
+   waliInputTugas.value=""; waliInputUts.value=""; waliInputUas.value=""; waliInputKkm.value=""; 
+ } else { 
+   toast("Siswa tidak ditemukan"); 
+ } 
+} 
+ 
+function simpanAbsenWali(){ 
+ let selectedSiswaNama = waliNamaSiswaAbsen.value; 
+ if(!selectedSiswaNama){ toast("Pilih siswa terlebih dahulu"); return; } 
+ 
+ let hadirVal = Number(absenHadir.value); 
+ let sakitVal = Number(absenSakit.value); 
+ let izinVal = Number(absenIzin.value); 
+ let alpaVal = Number(absenAlpa.value); 
+ 
+ let idx = data.findIndex(x=>x.nama===selectedSiswaNama); 
+ if(idx!==-1){ 
+   data[idx].absen = {hadir:hadirVal,sakit:sakitVal,izin:izinVal,alpa:alpaVal}; 
+   toast(`Absensi ${selectedSiswaNama.toUpperCase()} disimpan`); 
+   absenHadir.value="0"; absenSakit.value="0"; absenIzin.value="0"; absenAlpa.value="0"; 
+ } else { 
+   toast("Siswa tidak ditemukan"); 
+ } 
+} 
+ 
+function tampilRankingWaliKelas(){ 
+ rankingWaliKelas.innerHTML=""; 
+ let siswaDiKelasWali = data.filter(s=>s.kelas===loggedInKelasWali); 
+ 
+ if(siswaDiKelasWali.length===0){ 
+   rankingWaliKelas.innerHTML="<p>Tidak ada siswa di kelas Anda atau belum ada data nilai.</p>"; 
+   return; 
+ } 
+ 
+ [...siswaDiKelasWali].sort((a,b)=>b.nilai.rata-a.nilai.rata).forEach((d,i)=>{ 
+  rankingWaliKelas.innerHTML+=` 
+   <div class="card"> 
+    <b>${i<3?["🥇","🥈","🥉"][i]:"#"+(i+1)} ${d.nama.toUpperCase()}</b><br> 
+    Nilai Rata-rata: ${d.nilai.rata}<br> 
+    KKM: ${d.kkm}<br> 
+    Status: ${ 
+      lulus(d) 
+      ? '<span style="color:green;font-weight:bold">LULUS</span>' 
+      : '<span style="color:red;font-weight:bold">BELUM LULUS</span>' 
+    }<br> 
+    Absensi: Hadir ${d.absen.hadir}, Sakit ${d.absen.sakit}, Izin ${d.absen.izin}, Alpa ${d.absen.alpa} 
+   </div>`; 
+ }); 
+} 
+ 
+function tampilJadwalWaliKelas(){ 
+ listJadwalWaliKelas.innerHTML=""; 
+ let jadwalKelasSaya = jadwalPelajaran.filter(j=>j.kelas===loggedInKelasWali); 
+ 
+ if(jadwalKelasSaya.length===0){ 
+   listJadwalWaliKelas.innerHTML="<p>Belum ada jadwal pelajaran untuk kelas Anda.</p>"; 
+   return; 
+ } 
+ 
+ const jadwalByHari = {}; 
+ ["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"].forEach(hari=>{ 
+   jadwalByHari[hari] = jadwalKelasSaya.filter(j=>j.hari===hari).sort((a,b)=>a.mapel.localeCompare(b.mapel)); 
+ }); 
+ 
+ for(const hari in jadwalByHari){ 
+   if(jadwalByHari[hari].length>0){ 
+     listJadwalWaliKelas.innerHTML+=`<div class="card" style="margin-top:10px;"><h5>${hari}</h5><ul>`; 
+     jadwalByHari[hari].forEach((jadwal)=>{ 
+       const globalIndex = jadwalPelajaran.findIndex(j=>j.kelas===jadwal.kelas && j.hari===jadwal.hari && j.mapel===jadwal.mapel); 
+       listJadwalWaliKelas.innerHTML+=` 
+         <li> 
+           ${jadwal.mapel} 
+           <button style="background:orange;margin-left:5px;" onclick="editJadwalWali(${globalIndex})">Edit</button> 
+           <button style="background:red;margin-left:5px;" onclick="hapusJadwalWali(${globalIndex})">Hapus</button> 
+         </li>`; 
+     }); 
+     listJadwalWaliKelas.innerHTML+=`</ul></div>`; 
+   } 
+ } 
+} 
+ 
+function simpanJadwalWali(){ 
+ let hari = inputJadwalHari.value; 
+ let mapel = inputJadwalMapel.value.trim(); 
+ 
+ if(!hari || !mapel){ 
+   toast("Hari dan Mata Pelajaran harus diisi"); 
+   return; 
+ } 
+ 
+ let objJadwal = {kelas:loggedInKelasWali, hari:hari, mapel:mapel}; 
+ 
+ if(jadwalEditIndex!==-1){ 
+   jadwalPelajaran[jadwalEditIndex] = objJadwal; 
+   toast("Jadwal berhasil diupdate!"); 
+   jadwalEditIndex = -1; 
+ } else { 
+   let isDuplicate = jadwalPelajaran.some(j=>j.kelas===loggedInKelasWali && j.hari===hari && j.mapel===mapel); 
+   if(isDuplicate){ 
+     toast("Jadwal pelajaran ini sudah ada untuk kelas dan hari yang sama."); 
+     return; 
+   } 
+   jadwalPelajaran.push(objJadwal); 
+   toast("Jadwal baru ditambahkan!"); 
+ } 
+ 
+ inputJadwalHari.value=""; inputJadwalMapel.value=""; 
+ tampilJadwalWaliKelas(); 
+} 
+ 
+function editJadwalWali(index){ 
+ const jadwalToEdit = jadwalPelajaran[index]; 
+ if(jadwalToEdit){ 
+   inputJadwalHari.value = jadwalToEdit.hari; 
+   inputJadwalMapel.value = jadwalToEdit.mapel; 
+   jadwalEditIndex = index; 
+   toast("Edit jadwal: " + jadwalToEdit.mapel); 
+ } 
+} 
+ 
+function hapusJadwalWali(index){ 
+ if(confirm("Apakah Anda yakin ingin menghapus jadwal ini?")){ 
+   jadwalPelajaran.splice(index, 1); 
+   tampilJadwalWaliKelas(); 
+   toast("Jadwal dihapus!"); 
+ } 
+} 
+ 
+// ================= RAPORT SISWA ================= 
+function tampilRaport(){ 
+ let d=data.find(x=>x.nama===loginUser); 
+ if(!d){ raport.innerHTML="Nilai belum ada"; return; } 
+ 
+ raport.innerHTML=` 
+  <h3 align="center">RAPORT SISWA</h3> 
+  <p><b>Nama:</b> ${loginUser}</p> 
+  <p><b>Kelas:</b> ${d.kelas}</p> 
+  <p><b>Nilai Tugas:</b> ${d.nilai.tugas}</p> 
+  <p><b>Nilai UTS:</b> ${d.nilai.uts}</p> 
+  <p><b>Nilai UAS:</b> ${d.nilai.uas}</p> 
+  <p><b>Nilai Rata-rata:</b> ${d.nilai.rata}</p> 
+  <p><b>KKM:</b> ${d.kkm}</p> 
+  <p><b>Status:</b> ${ 
+    lulus(d) 
+    ? '<span style="color:green;font-weight:bold">LULUS</span>' 
+    : '<span style="color:red;font-weight:bold">REMEDIAL</span>' 
+  }</p> 
+  <p><b>Absensi:</b> Hadir ${d.absen.hadir}, Sakit ${d.absen.sakit}, Izin ${d.absen.izin}, Alpa ${d.absen.alpa}</p>`; 
+} 
+ 
+// ================= RANKING SISWA ================= 
+function showRankingSiswa(){ 
+ rankingSiswa.classList.remove("hide"); 
+ rankingSiswa.innerHTML="<h4>Ranking Kelas</h4>"; 
+ 
+ let siswaDiKelasSaya = data.filter(s=>s.kelas===loggedInKelasWali); 
+ [...siswaDiKelasSaya].sort((a,b)=>b.nilai.rata-a.nilai.rata).forEach((d,i)=>{ 
+  rankingSiswa.innerHTML+=` 
+   <div class="card" style=" 
+    ${d.nama===loginUser?"background:#fde68a":""}; 
+    ${!lulus(d)?"border:2px solid red":""}"> 
+    <b>${i+1}. ${d.nama.toUpperCase()}</b><br> 
+    Nilai: ${d.nilai.rata} | KKM: ${d.kkm} 
+   </div>`; 
+ }); 
+} 
+ 
+// ================= NOTIF ================= 
+function notifLulus(){ 
+ let d=data.find(x=>x.nama===loginUser); 
+ if(!d) return; 
+ toast(lulus(d) ? "🎉 Anda LULUS" : "⚠️ Anda BELUM LULUS"); 
+} 
+</script> 
+ 
+</body> 
+</html> 
+
